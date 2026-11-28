@@ -51,7 +51,7 @@ export const heroes = [
 
 export const categories = {
   'diger-spider-manler': ['Diğer Spider-Man’leri Keşfet', 'Çoklu evrende maskeyi taşıyan kahramanlar.'],
-  manitalar: ['Manitalar', 'Farklı uyarlamalarda Spider-Man’in hayatındaki romantik bağlar.'],
+  'iyi-anlastiklarim': ['İyi Anlaştıklarım', 'Farklı uyarlamalarda Spider-Man’in hayatındaki romantik bağlar.'],
   'iyi-anlasamadiklarim': ['İyi Anlaşamadıklarım', 'Spider-Man’in farklı evrenlerde karşı karşıya geldiği karakterler.'],
 };
 
@@ -60,9 +60,36 @@ const verse = 'Spider-Verse';
 const raimi = 'Raimi Üçlemesi';
 const amazing = 'The Amazing Spider-Man';
 const mcu = 'Marvel Sinematik Evreni';
-const character = (slug, name, alias, universe, category, movies, bio, history, extra = {}) => ({
-  slug, name, alias, universe, category, movies, bio, history, ...extra,
-});
+const portraitPositions = {
+  'spider-man-2099': '50% 8%',
+  'spider-gwen': '50% 18%',
+  'spider-man-noir': '27% 50%',
+  'peter-b-parker': '63% 50%',
+  'spider-punk': '50% 12%',
+  'spider-man-india': '50% 50%',
+  'spider-ham': '57% 50%',
+  'peni-parker': '50% 2%',
+  'gwen-stacy': '60% 30%',
+  'mary-jane-watson': '50% 5%',
+  'michelle-mj': '49% 50%',
+  'black-cat': '50% 0%',
+  'liz-toomes': '50% 8%',
+  'green-goblin': '46% 50%',
+  'doctor-octopus': '49% 50%',
+  venom: '62% 50%',
+  sandman: '71% 50%',
+  lizard: '63% 20%',
+  electro: '50% 15%',
+  vulture: '50% 15%',
+  mysterio: '50% 16%',
+  kingpin: '50% 24%',
+  scorpion: '50% 50%',
+};
+function character(slug, name, alias, universe, category, movies, bio, history, extra = {}) {
+  const imagePosition = portraitPositions[slug];
+  const portrait = imagePosition ? `/assets/characters/${slug}.webp` : undefined;
+  return { slug, name, alias, universe, category, movies, bio, history, portrait, imagePosition, ...extra };
+}
 
 export const characters = [
   ...heroes.map((hero) => ({ ...hero, alias: hero.name === hero.displayName ? 'Spider-Man' : hero.displayName, bio: hero.life, history: hero.journey, movies: [...hero.movies, ...hero.crossover], hero: hero.id })),
@@ -79,17 +106,19 @@ export const characters = [
   character('michelle-mj', 'Michelle “MJ” Jones-Watson', 'Zendaya', mcu, romance, [315635, 429617, 634649], 'MJ gözlemci, doğrudan konuşan bir Midtown öğrencisidir.', 'Peter’la önce okul çevresinde tanışır. Aralarındaki güven, Peter’ın gizli hayatının baskısı arttıkça önem kazanır.'),
   character('black-cat', 'Black Cat', 'Felicia Hardy', 'Çizgi Roman', romance, [], 'Felicia Hardy, ustalıklı bir hırsız ve risk almaktan hoşlanan bir maskeli maceracıdır.', 'Peter’la karşılaşmaları, bir suçun peşinde farklı taraflarda durmaları ile aralarındaki romantik ilgi arasında gidip gelir.', { sources: ['https://www.marvel.com/characters/black-cat-felicia-hardy/in-comics'] }),
   character('liz-toomes', 'Liz Toomes', 'Laura Harrier', mcu, romance, [315635], 'Liz, Midtown’un akademik dekatlon takımında öne çıkan bir öğrencidir.', 'Peter’ın okul hayatındaki yakınlıklarından biridir. Babası Adrian Toomes, Peter’ın kahramanlık hayatıyla da bağlantılıdır.'),
+  character('venom', 'Venom', 'Eddie Brock ve simbiyot', raimi, rivals, [559], 'Eddie Brock, Peter’la rekabet eden bir fotoğrafçıdır. Yabancı simbiyot Eddie’ye bağlanarak ayrı bir ortak kimlik oluşturur.', 'Simbiyotun eski konağı Peter’dır. Eddie’nin kişisel öfkesiyle simbiyotun bağı, ikisini Spider-Man’e karşı bir araya getirir.'),
   character('green-goblin', 'Green Goblin', 'Norman Osborn', raimi, rivals, [557, 634649], 'Oscorp’un yöneticisi Norman Osborn, deneysel bir güç artırıcı yüzünden değişir.', 'Green Goblin olarak Peter’ı, sevdiklerine yönelttiği tehditlerle zor kararlar vermeye iter.'),
   character('doctor-octopus', 'Doctor Octopus', 'Otto Octavius', raimi, rivals, [558, 634649], 'Otto, enerji araştırmalarında dört mekanik kol kullanan bir bilim insanıdır.', 'Deneyi ters gidince mekanik kollar Otto’nun kararları üzerinde etkili olur. Peter, bir zamanlar örnek aldığı bilim insanıyla karşı karşıya gelir.'),
-  character('venom', 'Venom', 'Eddie Brock ve simbiyot', raimi, rivals, [559], 'Eddie Brock, Peter’la rekabet eden bir fotoğrafçıdır. Yabancı simbiyot Eddie’ye bağlanarak ayrı bir ortak kimlik oluşturur.', 'Simbiyotun eski konağı Peter’dır. Eddie’nin kişisel öfkesiyle simbiyotun bağı, ikisini Spider-Man’e karşı bir araya getirir.'),
   character('sandman', 'Sandman', 'Flint Marko', raimi, rivals, [559, 634649], 'Flint Marko, bir deney alanına düştükten sonra kum biçimine geçebilen bir adama dönüşür.', 'Peter’la çatışmasına ailevi çaresizlik ve geçmişte yaşanan bir olayın açığa çıkması yön verir.'),
   character('lizard', 'Lizard', 'Curt Connors', amazing, rivals, [1930, 634649], 'Connors, sürüngenlerin yenilenme yeteneklerini insanlara taşımak isteyen bir genetikçidir.', 'Peter’la ortak bilimsel çalışmalarından doğan deney, Connors’ın insanları tehlikeye atacak bir değişim geçirmesine yol açar.'),
   character('electro', 'Electro', 'Max Dillon', amazing, rivals, [102382, 634649], 'Oscorp’ta çalışan Max, bir kazadan sonra elektrik enerjisini kontrol edebilir.', 'Başta hayranlık duyduğu Spider-Man’le ilişkisi, Max’in kamusal alanda korku ve öfkeyle karşılanmasıyla bozulur.'),
   character('vulture', 'Vulture', 'Adrian Toomes', mcu, rivals, [315635], 'Adrian, enkaz işinden uzaklaştırılınca uzaylı teknolojisini kullanarak bir silah ağı kurar.', 'Peter’ın mahallede izini sürdüğü kaçakçılık onu Vulture’a ve okul hayatıyla beklenmedik bir kesişmeye götürür.'),
   character('mysterio', 'Mysterio', 'Quentin Beck', mcu, rivals, [429617], 'Quentin Beck, Peter’ın Avrupa gezisi sırasında etkileyici bir savaşçı olarak ortaya çıkar.', 'Peter’la kurduğu yakınlık, gördüklerine ve kahraman olarak kimi örnek aldığına duyduğu güveni sorgulatır.'),
   character('kingpin', 'Kingpin', 'Wilson Fisk', verse, rivals, [324857], 'Wilson Fisk, New York’un yeraltı dünyasında nüfuz sahibi bir iş insanıdır.', 'Kendi amaçları için çalıştırdığı parçacık hızlandırıcısı farklı evrenleri tehlikeye atınca Miles ve ekibi onu durdurmaya çalışır.'),
-  character('prowler', 'Prowler', 'Aaron Davis', verse, rivals, [324857], 'Prowler, Kingpin’in ekibinde çalışan, teknolojik pençeler kullanan bir takipçidir.', 'Miles, bu tehlikeli rakiple karşılaşırken ailesiyle ilgili zor bir gerçeği öğrenir.'),
-  character('the-spot', 'The Spot', 'Jonathan Ohnn', verse, rivals, [569094], 'Jonathan, bedenindeki geçitlerle uzak noktalar arasında hareket edebilen eski bir bilim insanıdır.', 'İlk karşılaşmalarında küçük bir sorun gibi görünür. Miles’a karşı büyüyen kişisel husumeti onu farklı evrenlere taşır.'),
+  character('scorpion', 'Scorpion', 'Mac Gargan', 'Insomniac evreni', rivals, [], 'Mac Gargan, akrep biçimli zırhı ve zehirli mekanik kuyruğuyla dövüşen bir Spider-Man rakibidir.', 'The Raft hapishanesinden kaçınca Peter’la rekabetine geri döner. Kuyruğundan yayılan zehir, Peter’ın çevresini algılamasını zorlaştırır.', {
+    games: ['marvels-spider-man-2018', 'marvels-spider-man-remastered'],
+    sources: ['https://www.playstation.com/en-us/games/marvels-spider-man/meet-the-villains/'],
+  }),
 ];
 
 export const profileVideos = {

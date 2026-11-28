@@ -17,7 +17,8 @@ export function CharacterCatalog({ category }) {
     <Heading subtitle={subtitle}>{title}</Heading>
     <div className="catalog-toolbar"><div className="filter-field"><label htmlFor="character-query">Karakter ara</label><input id="character-query" type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></div></div>
     {!matches.length ? <Empty reset={() => setQuery('')}>Aramana uygun karakter bulunamadı.</Empty> :
-      <div className="catalog-grid">{matches.map((person) => <Card key={person.slug} title={person.name} meta={`${person.alias} · ${person.universe}`} description={person.bio} image={person.portrait} to={`/karakterler/${person.slug}`} />)}</div>}
+      <div className="catalog-grid">{matches.map((person) => <Card key={person.slug} title={person.name} meta={`${person.alias} · ${person.universe}`} description={person.bio}
+        image={person.portrait} imagePosition={person.imagePosition} to={`/karakterler/${person.slug}`} />)}</div>}
   </section>;
 }
 
@@ -34,11 +35,12 @@ export function CharacterProfile() {
   const person = characters.find((entry) => entry.slug === slug);
   if (!person) return <Missing title="Karakter bulunamadı" back="/diger-spider-manler" />;
   const alternate = characters.find((entry) => entry.slug === person.alternate);
+  const relatedGames = games.filter((game) => person.games?.includes(game.slug));
   const home = person.category ? `/${person.category}` : '/spider-man-sec';
   return <article className="frame page">
     <WikiLink className="back-link" to={home}>{person.category ? categories[person.category][0] : 'Spider-Man seçimi'}</WikiLink>
     <div className="detail-grid profile-grid" style={person.color ? { '--hero-accent': person.color, '--hero-shadow': person.shadow } : undefined} data-hero={person.hero}>
-      <Media src={person.image || person.portrait} alt={`${person.name} portresi`} kind={person.hero ? 'hero' : 'portrait'} color={person.color} eager />
+      <Media src={person.image || person.portrait} alt={`${person.name} portresi`} kind={person.hero ? 'hero' : 'portrait'} color={person.color} imagePosition={person.imagePosition} eager />
       <div className="detail-copy">
         <Heading meta={person.universe} subtitle={person.alias}>{person.name}</Heading>
         <h2>Kısa Tanıtım</h2><p>{person.bio}</p>
@@ -46,10 +48,13 @@ export function CharacterProfile() {
       </div>
     </div>
     {person.movies.length > 0 && <section className="detail-section"><h2>Yer Aldığı Filmler</h2><FilmLinks ids={person.movies} /></section>}
+    {relatedGames.length > 0 && <section className="detail-section"><h2>Yer Aldığı Oyunlar</h2><ul className="link-list">
+      {relatedGames.map((game) => <li key={game.slug}><WikiLink to={`/oyunlarim/${game.slug}`}>{game.title}</WikiLink></li>)}
+    </ul></section>}
     {alternate && <section className="detail-section"><h2>Diğer Uyarlama</h2><WikiLink to={`/karakterler/${alternate.slug}`}>{alternate.name} · {alternate.universe}</WikiLink></section>}
     {Object.hasOwn(profileVideos, slug) && <YouTubeEmbed video={profileVideos[slug]} title={`${person.alias === 'Spider-Man' ? person.name : person.name + ' · ' + person.alias} tanıtım videosu`} />}
     <section className="detail-section"><h2>Kaynaklar</h2><ul className="link-list">
-      {characterSources(person).map((url, index) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{url.includes('marvel.com') ? 'Marvel karakter profili' : `Sony Pictures · ${index + 1}. yapım`}</a></li>)}
+      {characterSources(person).map((url, index) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{url.includes('marvel.com') ? 'Marvel karakter profili' : url.includes('playstation.com') ? 'PlayStation karakter profili' : `Sony Pictures · ${index + 1}. yapım`}</a></li>)}
     </ul></section>
   </article>;
 }
@@ -86,7 +91,7 @@ export function GameCatalog() {
     </div>
     {!matches.length ? <Empty reset={() => setParams({}, { replace: true })}>Aramana uygun oyun bulunamadı.</Empty> : <>
       <p className="result-count" role="status">{matches.length} oyun</p>
-      <div className="catalog-grid">{matches.map((game) => {
+      <div className="catalog-grid game-grid">{matches.map((game) => {
         const platforms = game.releases.map((release) => release.platform);
         const preview = platforms.length > 3 ? [...platforms.slice(0, 3), `+${platforms.length - 3}`] : platforms;
         return <Card key={game.slug} title={game.title} meta={game.releases[0].date.slice(0, 4)}
@@ -105,8 +110,11 @@ export function GameDetail() {
   return <article className="frame page">
     <WikiLink to="/oyunlarim" className="back-link">Oyunlarım</WikiLink>
     <Heading meta={`${first.slice(0, 4)} · ${game.universe}`}>{game.title}</Heading>
-    <div className="detail-grid">
-      <Media src={game.cover} kind="game" alt={`${game.title} oyun kapağı`} color={game.color} eager />
+    <div className={game.cover ? 'detail-grid' : undefined}>
+      {game.cover && <figure className="game-cover">
+        <Media src={game.cover} kind="game" alt={`${game.title} oyun kapağı`} color={game.color} eager />
+        <figcaption><a href={game.coverSource} target="_blank" rel="noreferrer">Kapak kaynağı</a></figcaption>
+      </figure>}
       <section className="detail-copy">
         <h2>Spoilersız Konu</h2><p>{game.summary}</p>
         <dl className="facts">

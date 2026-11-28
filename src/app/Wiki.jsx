@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { heroes } from '../data/characters.js';
 import { Intro } from '../components/Intro.jsx';
 import { Header, Footer } from '../components/Layout.jsx';
@@ -85,7 +85,8 @@ export function Wiki() {
         <Route path="filmler" element={<Films />} />
         <Route path="filmler/:id" element={<FilmDetail />} />
         <Route path="diger-spider-manler" element={<CharacterCatalog category="diger-spider-manler" />} />
-        <Route path="manitalar" element={<CharacterCatalog category="manitalar" />} />
+        <Route path="iyi-anlastiklarim" element={<CharacterCatalog category="iyi-anlastiklarim" />} />
+        <Route path="manitalar" element={<Navigate to="/iyi-anlastiklarim" replace />} />
         <Route path="iyi-anlasamadiklarim" element={<CharacterCatalog category="iyi-anlasamadiklarim" />} />
         <Route path="karakterler/:slug" element={<CharacterProfile />} />
         <Route path="oyunlarim" element={<GameCatalog />} />

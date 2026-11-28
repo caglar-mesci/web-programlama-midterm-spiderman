@@ -1,3 +1,5 @@
+import { gameCoverSources } from './game-covers.js';
+
 const playstation = 'https://www.playstation.com/en-us/games/';
 const seriesSource = 'https://www.playstation.com/en-us/explore-marvels-spider-man/';
 const classicsSource = 'https://www.sec.gov/Archives/edgar/data/718877/000110465904022041/a04-8701_110q.htm';
@@ -231,4 +233,7 @@ export const games = [
     summary: 'Spider-Man ağ atarak bir gökdelenin cephesine tırmanır ve Green Goblin’in yerleştirdiği bombalara ulaşmaya çalışır. Zaman ve ağ yönetimi, Atari 2600 oyununun temelini oluşturur.',
     releases: releasesFor('1982', 'https://www.computinghistory.org.uk/det/12036/Spider-Man/', [['Kartuş sürümü', ['Atari 2600']]]),
   },
-];
+].map((game) => {
+  const coverSource = gameCoverSources[game.slug];
+  return coverSource ? { ...game, cover: `/assets/games/${game.slug}.webp`, coverSource } : game;
+});

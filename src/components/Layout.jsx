@@ -6,7 +6,7 @@ export const sections = [
   ['/', 'Ana Sayfa'],
   ['/filmler', 'Filmler'],
   ['/diger-spider-manler', 'Diğer Spider-Man’leri Keşfet'],
-  ['/manitalar', 'Manitalar'],
+  ['/iyi-anlastiklarim', 'İyi Anlaştıklarım'],
   ['/iyi-anlasamadiklarim', 'İyi Anlaşamadıklarım'],
   ['/oyunlarim', 'Oyunlarım'],
 ];
@@ -71,5 +71,6 @@ export function Footer({ replay }) {
         <button type="button" className="text-button" onClick={replay}>Açılışı Tekrar Oynat</button>
       </nav>
     </div>
+    <p className="frame footer-note">Spider-Man Wiki, SE 3355 Web Programming dersi için eğitim amacıyla hazırlanmış bir vize ödevidir. Karakterler ve görseller ilgili hak sahiplerine aittir.</p>
   </footer>;
 }

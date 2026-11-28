@@ -14,17 +14,17 @@ export function Heading({ children, subtitle, meta, className = '' }) {
   </header>;
 }
 
-export function Media({ src, alt = '', kind = 'portrait', eager = false, color, className = '' }) {
+export function Media({ src, alt = '', kind = 'portrait', eager = false, color, imagePosition, className = '' }) {
   const [failed, setFailed] = useState(null);
-  return <div className={`media media-${kind} ${className}`} style={color && { '--media-accent': color }}>
+  return <div className={`media media-${kind} ${className}`} style={{ '--media-accent': color, '--image-position': imagePosition }}>
     <span className="media-art" aria-hidden="true"><i /><b /></span>
     {src && failed !== src && <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(src)} />}
   </div>;
 }
 
-export function Card({ title, meta, description, image, kind, to, color }) {
+export function Card({ title, meta, description, image, imagePosition, kind, to, color }) {
   return <WikiLink to={to} className="card">
-    <Media src={image} kind={kind} color={color} />
+    {(image || kind !== 'game') && <Media src={image} kind={kind} color={color} imagePosition={imagePosition} />}
     <div className="card-copy">
       {meta && <p className="card-meta">{meta}</p>}
       <h2>{title}</h2>

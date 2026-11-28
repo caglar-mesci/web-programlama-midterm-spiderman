@@ -42,6 +42,8 @@ Vercel’de bu klasörü proje kökü, Vite’ı framework ve `dist` klasörün�
 
 Kullanıcının gönderdiği dört kahraman portresi `public/assets/heroes/` altında WebP biçiminde durur. Seçim ekranı, ana sayfa ve profil ekranı `src/data/characters.js` içindeki aynı `image` alanını kullanır.
 
+Karakter kataloğundaki portreler `public/assets/characters/` altında, oyun kapakları `public/assets/games/` altında bulunur. Oyun detayları, `src/data/game-covers.js` dosyasındaki kapak kaynağına bağlantı verir.
+
 Tobey Maguire, Miles Morales ve Spider-Gwen videoları `src/data/characters.js` içindeki `profileVideos` kaydında tanımlanır. Oynatıcı düğmeye basıldığında yüklenir. Aynı videonun YouTube bağlantısı oynatıcının altında görünür.
 
 ## Kaynaklar

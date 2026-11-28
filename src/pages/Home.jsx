@@ -54,7 +54,8 @@ export function Home({ hero }) {
     {Object.hasOwn(profileVideos, hero.slug) && <YouTubeEmbed video={profileVideos[hero.slug]} title={`${hero.displayName} tanıtım videosu`} />}
     <section className="detail-section">
       <h2>İlgili Karakterler</h2>
-      <div className="catalog-grid">{related.map((person) => <Card key={person.slug} title={person.name} meta={person.universe} to={`/karakterler/${person.slug}`} />)}</div>
+      <div className="catalog-grid">{related.map((person) => <Card key={person.slug} title={person.name} meta={person.universe}
+        image={person.portrait} imagePosition={person.imagePosition} to={`/karakterler/${person.slug}`} />)}</div>
     </section>
     <nav className="detail-section" aria-label="Wiki bölümleri"><h2>Wiki’yi Keşfet</h2><ul className="link-list">
       {sections.slice(1).map(([to, label]) => <li key={to}><WikiLink to={to}>{label}</WikiLink></li>)}
