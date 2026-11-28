@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useMatch, useNavigate, useNavigationType } from 'react-router-dom';
 import { heroes } from '../data/characters.js';
 import { Intro } from '../components/Intro.jsx';
+import { VenomIntro } from '../components/VenomIntro.jsx';
 import { Header, Footer } from '../components/Layout.jsx';
 import { About, Home, SelectHero } from '../pages/Home.jsx';
 import { FilmDetail, Films } from '../pages/Films.jsx';
@@ -30,11 +31,15 @@ export function Wiki() {
   const { language } = useLanguage();
   const homeEntry = location.pathname === '/';
   const selectionEntry = location.pathname.replace(/\/$/, '') === selectionPath;
+  const venomEntry = Boolean(useMatch({ path: '/karakterler/venom', caseSensitive: true }));
   const [opening, setOpening] = useState(() => homeEntry || selectionEntry ? { origin: location.key, replace: true, revealed: false } : null);
   const [hero, setHero] = useState(() => heroes.find((item) => item.id === persisted('localStorage', heroKey)) ?? null);
   const [seen, setSeen] = useState(() => Boolean(persisted('sessionStorage', introKey)));
+  const [venomIntroSeen, setVenomIntroSeen] = useState(false);
+  const endVenomIntro = useCallback(() => setVenomIntroSeen(true), []);
   const introRequested = homeEntry && new URLSearchParams(location.search).get('intro') === '1';
   const intro = Boolean(opening);
+  const venomIntro = venomEntry && !intro && !venomIntroSeen;
   const showSelection = intro || selectionEntry || (homeEntry && !hero);
   const viewPath = showSelection ? selectionPath : location.pathname;
   const navigationType = useNavigationType();
@@ -44,6 +49,10 @@ export function Wiki() {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = hero?.id ?? 'neutral';
   }, [hero]);
+
+  useLayoutEffect(() => {
+    if (!venomEntry) setVenomIntroSeen(false);
+  }, [venomEntry]);
 
   useLayoutEffect(() => {
     if (opening && opening.origin !== location.key) setOpening(null);
@@ -57,14 +66,16 @@ export function Wiki() {
     if (!last || last.pathname !== location.pathname || last.intro !== intro) {
       const restored = !intro && !last?.intro && navigationType === 'POP' ? positions.current.get(location.key) : null;
       window.scrollTo(0, restored ?? 0);
-      if (last && !intro && restored == null) document.querySelector('main h1')?.focus({ preventScroll: true });
+      if (last && !intro && !venomIntro && restored == null) document.querySelector('main h1')?.focus({ preventScroll: true });
+    } else if (last.venomIntro && !venomIntro) {
+      document.querySelector('main h1')?.focus({ preventScroll: true });
     }
-    previous.current = { pathname: location.pathname, intro };
+    previous.current = { pathname: location.pathname, intro, venomIntro };
     function remember() { positions.current.set(location.key, window.scrollY); }
     remember();
     window.addEventListener('scroll', remember, { passive: true });
     return () => window.removeEventListener('scroll', remember);
-  }, [location.key, location.pathname, intro, navigationType]);
+  }, [location.key, location.pathname, intro, venomIntro, navigationType]);
 
   useEffect(() => {
     if (!('scrollRestoration' in history)) return undefined;
@@ -88,7 +99,7 @@ export function Wiki() {
   }
 
   return <MotionProvider activeHero={hero} selectHero={choose}>
-    <div inert={intro} className={intro ? `opening-content${opening.revealed ? ' is-revealing' : ''}` : undefined}>
+    <div inert={intro || venomIntro} className={intro ? `opening-content${opening.revealed ? ' is-revealing' : ''}` : undefined}>
       <Header hero={hero} />
       <main id="icerik" tabIndex={-1} key={viewPath}>
         {showSelection ? <SelectHero hero={hero} opening={intro} /> : <Routes>
@@ -112,5 +123,6 @@ export function Wiki() {
     </div>
     {intro && <Intro revealed={opening.revealed}
       onReveal={() => setOpening((current) => current && { ...current, revealed: true })} onFinish={endIntro} />}
+    {venomIntro && <VenomIntro onFinish={endVenomIntro} />}
   </MotionProvider>;
 }

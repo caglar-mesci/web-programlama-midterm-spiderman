@@ -1,0 +1,39 @@
+html:has(.venom-intro) {
+  overflow: hidden;
+}
+
+.venom-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 4vmin, 32px);
+  background: #020307;
+}
+
+.venom-intro-content {
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 3vmin, 24px);
+  width: 100%;
+  margin: 0;
+  visibility: hidden;
+}
+
+.venom-intro.is-ready .venom-intro-content {
+  visibility: visible;
+}
+
+.venom-intro img {
+  display: block;
+  width: min(100%, 68dvh, 680px);
+  height: auto;
+}
+
+.venom-intro figcaption {
+  color: #f5f7ff;
+  text-align: center;
+  font: 900 clamp(1.7rem, 7vmin, 4rem) / 1 var(--display);
+  letter-spacing: .08em;
+}
