@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.vercel/
+src/tailwind.generated.css
+/*.pdf
+/SE3355-Spider-Man-Wiki-Uygulama-Raporu.md
