@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '../app/language.jsx';
 
 const sceneDuration = 6000;
 const revealDuration = 1220;
@@ -114,6 +115,7 @@ function drawSymbiote(ctx, width, height, x, y, time) {
 }
 
 export function Intro({ revealed, onReveal, onFinish }) {
+  const { t } = useLanguage();
   const scene = useRef(null);
   const skip = useRef(null);
   const finish = useRef(onFinish);
@@ -188,6 +190,6 @@ export function Intro({ revealed, onReveal, onFinish }) {
 
   return <div className={`intro${revealed ? ' is-revealing' : ''}`} data-no-web>
     <canvas ref={scene} aria-hidden="true" />
-    {!revealed && <button ref={skip} className="intro-skip" type="button" onClick={complete}>Atla</button>}
+    {!revealed && <button ref={skip} className="intro-skip" type="button" onClick={complete}>{t('Atla', 'Skip')}</button>}
   </div>;
 }

@@ -88,10 +88,10 @@ async function collect(load) {
   return { successful, missing };
 }
 
-export async function listFilms(token) {
+export async function listFilms(token, locale = 'tr-TR') {
   const [config, { successful, missing }] = await Promise.all([
     images(token),
-    collect(async (film) => ({ film, movie: await moviePayload(film.id, token) })),
+    collect(async (film) => ({ film, movie: await moviePayload(film.id, token, false, locale) })),
   ]);
   const movies = successful.map(({ film, movie }) => summary(movie, config, film))
     .sort((a, b) => (a.releaseDate ?? '9999').localeCompare(b.releaseDate ?? '9999') || a.id - b.id);
@@ -112,15 +112,17 @@ function castFor(credits, config) {
   }));
 }
 
-export async function getFilm(id, token) {
-  const [movie, config] = await Promise.all([moviePayload(id, token, true), images(token)]);
+export async function getFilm(id, token, locale = 'tr-TR') {
+  const [movie, config] = await Promise.all([moviePayload(id, token, true, locale), images(token)]);
   const localTrailer = trailer(movie.videos?.results);
-  const fallback = !movie.overview || !localTrailer ? await moviePayload(id, token, true, 'en-US').catch(() => null) : null;
+  const fallback = locale !== 'en-US' && (!movie.overview || !localTrailer)
+    ? await moviePayload(id, token, true, 'en-US').catch(() => null)
+    : null;
   return {
     ...summary(movie, config, filmsById[id]),
     backdrop: imageUrl(config, movie.backdrop_path, 'backdrop', ['w1280', 'w780', 'original']),
     overview: movie.overview || fallback?.overview || '',
-    overviewLanguage: movie.overview ? 'tr' : fallback?.overview ? 'en' : null,
+    overviewLanguage: movie.overview ? locale.slice(0, 2) : fallback?.overview ? 'en' : null,
     runtime: movie.runtime > 0 ? movie.runtime : null,
     genres: (movie.genres ?? []).map((genre) => genre.name),
     rating: movie.vote_count > 0 ? movie.vote_average : null,
@@ -130,10 +132,10 @@ export async function getFilm(id, token) {
   };
 }
 
-export async function listPeople(token) {
+export async function listPeople(token, locale = 'tr-TR') {
   const [config, { successful, missing }] = await Promise.all([
     images(token),
-    collect(async (film) => ({ film, movie: await moviePayload(film.id, token, true) })),
+    collect(async (film) => ({ film, movie: await moviePayload(film.id, token, true, locale) })),
   ]);
   const byId = new Map();
   for (const { film, movie } of successful) {
@@ -145,17 +147,19 @@ export async function listPeople(token) {
       }
     }
   }
-  return { people: [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'tr')), missing };
+  return { people: [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, locale)), missing };
 }
 
-export async function getPerson(id, token) {
-  const { people, missing } = await listPeople(token);
+export async function getPerson(id, token, locale = 'tr-TR') {
+  const { people, missing } = await listPeople(token, locale);
   const person = people.find((item) => item.id === id);
   if (!person) {
     if (missing.length) throw new ApiError(502, 'UPSTREAM_UNAVAILABLE');
     throw new ApiError(404, 'NOT_FOUND');
   }
-  const detail = await request(`/person/${id}?language=tr-TR`, token).catch(() => null);
-  const english = detail && !detail.biography ? await request(`/person/${id}?language=en-US`, token).catch(() => null) : null;
-  return { ...person, biography: detail?.biography || english?.biography || '', biographyLanguage: detail?.biography ? 'tr' : 'en' };
+  const detail = await request(`/person/${id}?language=${locale}`, token).catch(() => null);
+  const english = locale !== 'en-US' && detail && !detail.biography
+    ? await request(`/person/${id}?language=en-US`, token).catch(() => null)
+    : null;
+  return { ...person, biography: detail?.biography || english?.biography || '', biographyLanguage: detail?.biography ? locale.slice(0, 2) : 'en' };
 }

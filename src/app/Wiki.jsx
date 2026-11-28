@@ -9,6 +9,7 @@ import { CharacterCatalog, CharacterProfile, GameCatalog, GameDetail } from '../
 import { People, Person } from '../pages/People.jsx';
 import { Missing } from '../components/Shared.jsx';
 import { MotionProvider } from './navigation.jsx';
+import { useLanguage, withLanguage } from './language.jsx';
 
 const heroKey = 'spider-wiki:selected-hero:v1';
 const introKey = 'spider-wiki:intro-seen:v1';
@@ -26,6 +27,7 @@ function persisted(type, key, value) {
 export function Wiki() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { language } = useLanguage();
   const homeEntry = location.pathname === '/';
   const selectionEntry = location.pathname.replace(/\/$/, '') === selectionPath;
   const [opening, setOpening] = useState(() => homeEntry || selectionEntry ? { origin: location.key, replace: true, revealed: false } : null);
@@ -82,7 +84,7 @@ export function Wiki() {
     persisted('sessionStorage', introKey, '1');
     setSeen(true);
     if (selectionEntry) setOpening(null);
-    else navigate(selectionPath, { replace: opening.replace });
+    else navigate(withLanguage(selectionPath, language), { replace: opening.replace });
   }
 
   return <MotionProvider activeHero={hero} selectHero={choose}>
@@ -95,7 +97,7 @@ export function Wiki() {
           <Route path="filmler/:id" element={<FilmDetail />} />
           <Route path="diger-spider-manler" element={<CharacterCatalog category="diger-spider-manler" />} />
           <Route path="iyi-anlastiklarim" element={<CharacterCatalog category="iyi-anlastiklarim" />} />
-          <Route path="manitalar" element={<Navigate to="/iyi-anlastiklarim" replace />} />
+          <Route path="manitalar" element={<Navigate to={withLanguage('/iyi-anlastiklarim', language)} replace />} />
           <Route path="iyi-anlasamadiklarim" element={<CharacterCatalog category="iyi-anlasamadiklarim" />} />
           <Route path="karakterler/:slug" element={<CharacterProfile />} />
           <Route path="oyunlarim" element={<GameCatalog />} />

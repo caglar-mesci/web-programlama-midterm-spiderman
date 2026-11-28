@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { WikiLink } from '../app/navigation.jsx';
+import { useLanguage } from '../app/language.jsx';
 import { filmsById } from '../data/films.js';
 
 export function Heading({ children, subtitle, meta, className = '', headingRef }) {
@@ -33,9 +34,10 @@ export function Card({ title, meta, description, image, imagePosition, kind, to,
   </WikiLink>;
 }
 
-export function Loading({ label = 'Yükleniyor', detail = false }) {
+export function Loading({ label, detail = false }) {
+  const { t } = useLanguage();
   return <div className="loading" role="status" aria-live="polite">
-    <p>{label}…</p>
+    <p>{label ?? t('Yükleniyor', 'Loading')}…</p>
     <div className={detail ? 'loading-detail' : 'catalog-grid'} aria-hidden="true">
       {Array.from({ length: detail ? 2 : 4 }, (_, index) => <div className="skeleton" key={index} />)}
     </div>
@@ -43,39 +45,43 @@ export function Loading({ label = 'Yükleniyor', detail = false }) {
 }
 
 const messages = {
-  TMDB_CONFIG: 'Film veri servisi henüz yapılandırılmadı.',
-  RATE_LIMIT: 'Film veri servisi şu anda yoğun. Biraz sonra tekrar dene.',
-  UPSTREAM_UNAVAILABLE: 'Film veri servisine ulaşılamadı.',
-  NETWORK: 'Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.',
+  TMDB_CONFIG: ['Film veri servisi henüz yapılandırılmadı.', 'The film data service has not been configured yet.'],
+  RATE_LIMIT: ['Film veri servisi şu anda yoğun. Biraz sonra tekrar dene.', 'The film data service is busy. Please try again shortly.'],
+  UPSTREAM_UNAVAILABLE: ['Film veri servisine ulaşılamadı.', 'The film data service is unavailable.'],
+  NETWORK: ['Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.', 'Could not connect. Check your internet connection and try again.'],
 };
 
 export function ApiProblem({ error, retry }) {
+  const { t } = useLanguage();
   return <div className="notice" role="alert">
-    <p>{messages[error] ?? 'Veriler yüklenemedi.'}</p>
-    <button className="button button-quiet" type="button" onClick={retry}>Tekrar dene</button>
+    <p>{messages[error] ? t(...messages[error]) : t('Veriler yüklenemedi.', 'Could not load the data.')}</p>
+    <button className="button button-quiet" type="button" onClick={retry}>{t('Tekrar dene', 'Try again')}</button>
   </div>;
 }
 
-export function Missing({ back = '/filmler', title = 'Sayfa bulunamadı' }) {
+export function Missing({ back = '/filmler', title }) {
+  const { t } = useLanguage();
   return <section className="frame page page-small">
-    <Heading subtitle="Bağlantıyı kontrol edebilir veya wiki’de gezinmeye devam edebilirsin.">{title}</Heading>
+    <Heading subtitle={t('Bağlantıyı kontrol edebilir veya wiki’de gezinmeye devam edebilirsin.', 'Check the link or keep exploring the wiki.')}>{title ?? t('Sayfa bulunamadı', 'Page not found')}</Heading>
     <div className="flex flex-wrap gap-3">
-      <WikiLink instant to="/" className="button button-primary">Ana Sayfa</WikiLink>
-      {back !== '/' && <WikiLink instant to={back} className="button button-quiet">{back === '/filmler' ? 'Filmler' : 'Kataloğa dön'}</WikiLink>}
+      <WikiLink instant to="/" className="button button-primary">{t('Ana Sayfa', 'Home')}</WikiLink>
+      {back !== '/' && <WikiLink instant to={back} className="button button-quiet">{back === '/filmler' ? t('Filmler', 'Films') : t('Kataloğa dön', 'Back to the catalog')}</WikiLink>}
     </div>
   </section>;
 }
 
 export function Empty({ children, reset }) {
+  const { t } = useLanguage();
   return <div className="notice" role="status"><p>{children}</p>
-    {reset && <button className="button button-quiet" onClick={reset} type="button">Filtreleri temizle</button>}
+    {reset && <button className="button button-quiet" onClick={reset} type="button">{t('Filtreleri temizle', 'Clear filters')}</button>}
   </div>;
 }
 
 export function Partial({ count, retry }) {
+  const { t } = useLanguage();
   return count > 0 && <div className="notice notice-inline" role="status">
-    <p>{count} filmden veri alınamadı.</p>
-    <button type="button" className="text-button" onClick={retry}>Tekrar dene</button>
+    <p>{t(`${count} filmden veri alınamadı.`, `Could not load data for ${count} ${count === 1 ? 'film' : 'films'}.`)}</p>
+    <button type="button" className="text-button" onClick={retry}>{t('Tekrar dene', 'Try again')}</button>
   </div>;
 }
 
@@ -85,12 +91,12 @@ export function FilmLinks({ ids }) {
   </li>)}</ul>;
 }
 
-export function dateLabel(date) {
-  if (!date) return 'Bilgi henüz açıklanmadı';
+export function dateLabel(date, language) {
+  if (!date) return language === 'en' ? 'To be announced' : 'Bilgi henüz açıklanmadı';
   if (/^\d{4}$/.test(date)) return date;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
   const value = new Date(`${date}T12:00:00Z`);
-  return Number.isNaN(value.getTime()) ? date : new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' }).format(value);
+  return Number.isNaN(value.getTime()) ? date : new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'tr-TR', { dateStyle: 'long', timeZone: 'UTC' }).format(value);
 }
 
 export function searchable(text) {
@@ -114,17 +120,18 @@ export function youtubeId(input) {
   }
 }
 
-export function YouTubeEmbed({ video, title, label = 'Tanıtım Videosu' }) {
+export function YouTubeEmbed({ video, title, label }) {
+  const { t } = useLanguage();
   const [playing, setPlaying] = useState(false);
   const id = youtubeId(video);
   return <section className="detail-section video-section">
-    <h2>{label}</h2>
+    <h2>{label ?? t('Tanıtım Videosu', 'Featured Video')}</h2>
     {id ? <>
       <div className="video-frame">
         {playing ? <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /> :
-          <button className="button button-primary" type="button" onClick={() => setPlaying(true)}>Videoyu oynat</button>}
+          <button className="button button-primary" type="button" onClick={() => setPlaying(true)}>{t('Videoyu oynat', 'Play video')}</button>}
       </div>
-      <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer">YouTube’da izle</a>
-    </> : <p className="muted">Video yakında.</p>}
+      <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer">{t('YouTube’da izle', 'Watch on YouTube')}</a>
+    </> : <p className="muted">{t('Video yakında.', 'Video coming soon.')}</p>}
   </section>;
 }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useResolvedPath } from 'react-router-dom';
+import { useLanguage, withLanguage } from './language.jsx';
 
 const NavigationContext = createContext(null);
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,6 +13,9 @@ function clickOrigin(event) {
 
 export function MotionProvider({ selectHero, activeHero, children }) {
   const navigate = useNavigate();
+  const { language } = useLanguage();
+  const currentLanguage = useRef(language);
+  currentLanguage.current = language;
   const [effect, setEffect] = useState(null);
   const timers = useRef([]);
   const locked = useRef(false);
@@ -39,7 +43,7 @@ export function MotionProvider({ selectHero, activeHero, children }) {
     if (locked.current) return;
     const commit = () => {
       if (hero) selectHero(hero);
-      navigate(to);
+      navigate(withLanguage(to, currentLanguage.current));
     };
     if (reducedMotion()) return commit();
     cancel();
@@ -72,15 +76,17 @@ export function useWikiMotion() {
 
 export function WikiLink({ to, children, instant, onClick, ...props }) {
   const { move } = useWikiMotion();
+  const { language } = useLanguage();
   const location = useLocation();
   const target = useResolvedPath(to);
+  const destination = withLanguage(target, language);
   function follow(event) {
     onClick?.(event);
     if (event.defaultPrevented || instant || props.target || target.hash || target.pathname === location.pathname || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    move(target, event);
+    move(destination, event);
   }
-  return <Link {...props} to={to} onClick={follow}>{children}</Link>;
+  return <Link {...props} to={destination} onClick={follow}>{children}</Link>;
 }
 
 function WebEffect({ effect }) {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLanguage } from '../app/language.jsx';
 
 const cache = new Map();
 const pending = new Map();
@@ -38,7 +39,9 @@ function load(path, bypass) {
   };
 }
 
-export function useApi(path) {
+export function useApi(endpoint) {
+  const { language } = useLanguage();
+  const path = endpoint && language === 'en' ? `${endpoint}${endpoint.includes('?') ? '&' : '?'}lang=en` : endpoint;
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
 

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useMatch } from 'react-router-dom';
 import { WikiLink } from '../app/navigation.jsx';
+import { useLanguage } from '../app/language.jsx';
 
 export const sections = [
-  ['/', 'Ana Sayfa'],
-  ['/filmler', 'Filmler'],
-  ['/diger-spider-manler', 'Diğer Spider-Man’leri Keşfet'],
-  ['/iyi-anlastiklarim', 'İyi Anlaştıklarım'],
-  ['/iyi-anlasamadiklarim', 'İyi Anlaşamadıklarım'],
-  ['/oyunlarim', 'Oyunlarım'],
+  ['/', 'Ana Sayfa', 'Home'],
+  ['/filmler', 'Filmler', 'Films'],
+  ['/diger-spider-manler', 'Diğer Spider-Man’leri Keşfet', 'Spider-People'],
+  ['/iyi-anlastiklarim', 'İyi Anlaştıklarım', 'My Friends'],
+  ['/iyi-anlasamadiklarim', 'İyi Anlaşamadıklarım', 'My Rivals'],
+  ['/oyunlarim', 'Oyunlarım', 'Games'],
 ];
 
 function NavItem({ to, name, onClick }) {
@@ -17,6 +18,9 @@ function NavItem({ to, name, onClick }) {
 }
 
 export function Header({ hero }) {
+  const { language, t, changeLanguage } = useLanguage();
+  const nextLanguage = t('en', 'tr');
+  const languageLabel = t('English', 'Türkçe');
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
   const { pathname } = useLocation();
@@ -34,7 +38,7 @@ export function Header({ hero }) {
   }
 
   return <header className="site-header" onKeyDown={closeWithEscape}>
-    <a href="#icerik" className="skip-link">İçeriğe geç</a>
+    <a href="#icerik" className="skip-link">{t('İçeriğe geç', 'Skip to content')}</a>
     <div className="header-inner">
       <WikiLink to="/" className="brand">
         <img className="brand-logo" src="/assets/brand/spider-man-logo.png" alt="" width={38} height={38} />
@@ -42,35 +46,41 @@ export function Header({ hero }) {
       </WikiLink>
       <button ref={trigger} type="button" className="menu-button" aria-expanded={open} aria-controls="ana-menu" onClick={() => setOpen(!open)}>
         <span className="menu-symbol" aria-hidden="true" />
-        {open ? 'Menüyü kapat' : 'Menüyü aç'}
+        <span className="menu-label">{open ? t('Menüyü kapat', 'Close menu') : t('Menüyü aç', 'Open menu')}</span>
       </button>
-      <nav className={`navigation ${open ? 'is-open' : ''}`} id="ana-menu" aria-label="Ana menü">
+      <nav className={`navigation ${open ? 'is-open' : ''}`} id="ana-menu" aria-label={t('Ana menü', 'Main menu')}>
         <div className="nav-links">
-          {sections.map(([to, name]) => <NavItem key={to} to={to} name={name} onClick={() => setOpen(false)} />)}
+          {sections.map(([to, tr, en]) => <NavItem key={to} to={to} name={t(tr, en)} onClick={() => setOpen(false)} />)}
         </div>
-        <WikiLink to="/spider-man-sec" onClick={() => setOpen(false)} className="change-hero" aria-label="Spider-Man Değiştir"
+        <WikiLink to="/spider-man-sec" onClick={() => setOpen(false)} className="change-hero" aria-label={t('Spider-Man Değiştir', 'Change Spider-Man')}
           aria-current={pathname === '/spider-man-sec' ? 'page' : undefined} aria-describedby={hero ? 'navbar-current-hero' : undefined}>
           {hero?.image && <img className="current-hero-image" src={hero.image} alt="" width={26} height={26} data-hero={hero.id} />}
           <span className="hero-action-label">
             {hero && <span className="current-hero" id="navbar-current-hero">{hero.displayName}</span>}
-            <span>Spider-Man Değiştir</span>
+            <span>{t('Spider-Man Değiştir', 'Change Spider-Man')}</span>
           </span>
         </WikiLink>
       </nav>
+      <button type="button" className="language-switch" lang={nextLanguage} title={languageLabel}
+        aria-label={t('Switch to English', 'Türkçeye geç')} onClick={() => changeLanguage(nextLanguage)}>{language === 'tr' ? 'EN' : 'TR'}</button>
     </div>
   </header>;
 }
 
 export function Footer({ replay }) {
+  const { t } = useLanguage();
   return <footer className="site-footer">
     <div className="frame flex flex-wrap items-start justify-between gap-5">
-      <div><strong>Spider-Man Wiki</strong><p>Film verileri The Movie Database (TMDB) tarafından sağlanır.</p></div>
-      <nav aria-label="Alt menü" className="flex flex-wrap gap-x-5 gap-y-2">
-        <WikiLink to="/oyuncular">Oyuncular ve Seslendirenler</WikiLink>
-        <WikiLink to="/hakkinda">Hakkında ve Kaynaklar</WikiLink>
-        <button type="button" className="text-button" onClick={replay}>Açılışı Tekrar Oynat</button>
+      <div><strong>Spider-Man Wiki</strong><p>{t('Film verileri The Movie Database (TMDB) tarafından sağlanır.', 'Film data is provided by The Movie Database (TMDB).')}</p></div>
+      <nav aria-label={t('Alt menü', 'Footer menu')} className="flex flex-wrap gap-x-5 gap-y-2">
+        <WikiLink to="/oyuncular">{t('Oyuncular ve Seslendirenler', 'Actors and Voice Cast')}</WikiLink>
+        <WikiLink to="/hakkinda">{t('Hakkında ve Kaynaklar', 'About and Sources')}</WikiLink>
+        <button type="button" className="text-button" onClick={replay}>{t('Açılışı Tekrar Oynat', 'Replay Intro')}</button>
       </nav>
     </div>
-    <p className="frame footer-note">Spider-Man Wiki, SE 3355 Web Programming dersi için eğitim amacıyla hazırlanmış bir vize ödevidir. Karakterler ve görseller ilgili hak sahiplerine aittir.</p>
+    <p className="frame footer-note">{t(
+      'Spider-Man Wiki, SE 3355 Web Programming dersi için eğitim amacıyla hazırlanmış bir vize ödevidir. Karakterler ve görseller ilgili hak sahiplerine aittir.',
+      'Spider-Man Wiki is an educational midterm project for the SE 3355 Web Programming course. The characters and artwork belong to their respective rights holders.',
+    )}</p>
   </footer>;
 }
