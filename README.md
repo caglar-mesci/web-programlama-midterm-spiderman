@@ -1,6 +1,10 @@
 # Spider-Man Wiki
 
-SE 3355 vize projesi için React, React Router, Vite ve Tailwind CSS ile hazırlanan Türkçe wiki. İlk açılışta kısa bir animasyon oynar. Dört Spider-Man uyarlamasından yapılan seçim site temasını ve ana sayfadaki hikâyeyi belirler. Doğrudan film, karakter ve oyun adresleri de açılabilir.
+SE 3355 vize projesi için React, React Router, Vite ve Tailwind CSS ile hazırlanan Türkçe ve İngilizce wiki. İlk açılışta kısa bir animasyon oynar. Dört Spider-Man uyarlamasından yapılan seçim site temasını ve ana sayfadaki hikâyeyi belirler. Doğrudan film, karakter ve oyun adresleri de açılabilir.
+
+[Canlı uygulama](https://derdine-derman-sipiderman.vercel.app/) · [English version](https://derdine-derman-sipiderman.vercel.app/?lang=en)
+
+Altı katalogdan filmleri, oyuncu ve seslendirenleri, diğer Spider-Man’leri, dostları, rakipleri ve oyunları keşfedebilirsin. Film ve oyuncu verileri TMDB’den gelir. Karakter ve oyun profilleri, ilgili kaynak bağlantılarıyla birlikte hazırlanmıştır.
 
 ## Yerel kurulum
 
@@ -35,6 +39,7 @@ Vercel’de bu klasörü proje kökü, Vite’ı framework ve `dist` klasörün�
 - `src/app/` rotaları, tema seçimini ve sayfa geçişini yönetir.
 - `src/pages/` film ve kadro ekranlarını, karakter kataloglarını ve oyun sayfalarını içerir.
 - `src/components/Intro.jsx` yedi saniyelik Canvas sahnesini çizer. Hareket azaltma tercihinde seçim ekranı gecikmeden açılır.
+- `src/app/language.jsx` dil seçimini ve `?lang=en` ile paylaşılabilen İngilizce bağlantıları yönetir. TMDB istekleri de seçilen dili kullanır.
 - `src/data/films.js` kapsamdaki TMDB kimliklerini, seri etiketlerini ve ilişkilerde görünen film bağlantısı adlarını tutar. Film kataloğundaki afiş ve metadata TMDB yanıtından gelir.
 - `api/` Vercel uçlarını, `server/` TMDB çağrılarını ve yanıt biçimini barındırır. Oyun kataloğu kaynak bağlantılı editoryal içeriktir.
 
@@ -56,4 +61,4 @@ Tobey Maguire, Miles Morales ve Spider-Gwen videoları `src/data/characters.js` 
 
 28 Kasım 2026’da yerelde üretim derlemesi ve Chrome’da 1440 px masaüstü ve 360 px mobil ekranlar denendi. Açılış, atlama, tekrar oynatma, tema saklama, klavye ile menü kapatma, karakter bağlantıları, oyun filtreleri ve doğrudan adresler kontrol edildi. Film araması, seri filtresi, sayfalama, hata sonrası tekrar deneme ve film detayı test verisiyle doğrulandı. Sunucu tarafında TMDB yanıtları taklit edilerek liste, film detayı, kadro ve kısmi hata işlendi. Anahtar yokken gerçek yerel API’nin yapılandırma hatası gösterdiği doğrulandı.
 
-Canlı TMDB yanıtı ve dağıtım adresi için doğrulama bekliyor. Oyun kataloğu Atari 2600, arcade, klasik konsollar, PC ve güncel konsolları kapsar. Kaynaklar her oyun detayında platform sürümleriyle birlikte gösterilir.
+28 Kasım 2026’da canlı Vercel adresi ve GitHub deposu oturum açmadan erişilebilir durumdaydı. Canlı TMDB uçları 12 film ve 89 oyuncu veya seslendiren döndürdü. Spider-Man film detayı Türkçe ve İngilizce özet ve kadroyla, geçersiz film kimliği ise yapılandırılmış bir hata yanıtıyla doğrulandı. Canlı film sayfasında arama, seri filtresi ve **Daha fazla göster** çalıştı. 360 px genişliğinde mobil menü, 22 oyunluk katalog ve Miles Morales ana sayfası kontrol edildi.
