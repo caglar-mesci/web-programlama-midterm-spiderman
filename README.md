@@ -42,7 +42,7 @@ Vercel’de bu klasörü proje kökü, Vite’ı framework ve `dist` klasörün�
 
 Kullanıcının gönderdiği dört kahraman portresi `public/assets/heroes/` altında WebP biçiminde durur. Seçim ekranı, ana sayfa ve profil ekranı `src/data/characters.js` içindeki aynı `image` alanını kullanır.
 
-Tobey, Miles, Spider-Gwen ve Peter B. Parker için `src/data/characters.js` içindeki `profileVideos` kaydına YouTube bağlantısı veya video kimliği eklenebilir. Resmî oynatma bağlantısı videonun altında gösterilir.
+Tobey Maguire, Miles Morales ve Spider-Gwen videoları `src/data/characters.js` içindeki `profileVideos` kaydında tanımlanır. Oynatıcı düğmeye basıldığında yüklenir. Aynı videonun YouTube bağlantısı oynatıcının altında görünür.
 
 ## Kaynaklar
 
@@ -54,4 +54,4 @@ Tobey, Miles, Spider-Gwen ve Peter B. Parker için `src/data/characters.js` içi
 
 28 Kasım 2026’da yerelde üretim derlemesi ve Chrome’da 1440 px masaüstü ve 360 px mobil ekranlar denendi. Açılış, atlama, tekrar oynatma, tema saklama, klavye ile menü kapatma, karakter bağlantıları, oyun filtreleri ve doğrudan adresler kontrol edildi. Film araması, seri filtresi, sayfalama, hata sonrası tekrar deneme ve film detayı test verisiyle doğrulandı. Sunucu tarafında TMDB yanıtları taklit edilerek liste, film detayı, kadro ve kısmi hata işlendi. Anahtar yokken gerçek yerel API’nin yapılandırma hatası gösterdiği doğrulandı.
 
-Canlı TMDB yanıtı, dört tanıtım videosu ve dağıtım adresi için doğrulama bekliyor. Oyun kataloğu Atari 2600, arcade, klasik konsollar, PC ve güncel konsolları kapsar. Kaynaklar her oyun detayında platform sürümleriyle birlikte gösterilir.
+Canlı TMDB yanıtı ve dağıtım adresi için doğrulama bekliyor. Oyun kataloğu Atari 2600, arcade, klasik konsollar, PC ve güncel konsolları kapsar. Kaynaklar her oyun detayında platform sürümleriyle birlikte gösterilir.

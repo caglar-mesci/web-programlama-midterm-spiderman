@@ -93,8 +93,7 @@ export const characters = [
 ];
 
 export const profileVideos = {
-  'tobey-maguire': '',
-  'miles-morales': '',
-  'spider-gwen': '',
-  'peter-b-parker': '',
+  'tobey-maguire': 'https://www.youtube.com/watch?v=p9P8CO4UXyA',
+  'miles-morales': 'https://www.youtube.com/watch?v=OJixXuR7Xcc',
+  'spider-gwen': 'https://www.youtube.com/watch?v=BWX8kTUXrWg',
 };
