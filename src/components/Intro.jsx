@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+const sceneDuration = 6000;
+const revealDuration = 1220;
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const ease = (value) => { const t = clamp(value); return t * t * (3 - 2 * t); };
 const handOutline = 'M 241 219 C 201 205 175 186 146 178 L 91 170 C 75 167 77 151 94 149 L 147 150 L 178 154 C 154 141 125 130 98 122 L 44 110 C 28 105 34 86 50 88 L 112 98 L 176 119 L 109 82 L 60 65 C 43 60 50 39 66 44 L 127 60 L 198 100 L 146 63 L 103 43 C 88 36 98 18 113 24 L 164 43 L 226 83 L 197 53 L 166 34 C 153 24 163 9 177 16 L 220 39 L 269 84 C 285 98 299 112 306 134 L 326 146 L 398 161 L 381 239 L 325 220 C 302 217 272 230 241 219 Z';
@@ -111,23 +113,42 @@ function drawSymbiote(ctx, width, height, x, y, time) {
   ctx.restore();
 }
 
-export function Intro({ onFinish }) {
+export function Intro({ revealed, onReveal, onFinish }) {
   const scene = useRef(null);
   const skip = useRef(null);
   const finish = useRef(onFinish);
+  const finished = useRef(false);
   finish.current = onFinish;
 
+  function complete() {
+    if (finished.current) return;
+    finished.current = true;
+    finish.current();
+  }
+
   useEffect(() => {
-    document.title = 'Spider-Man Wiki';
     skip.current?.focus();
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const changePreference = (event) => { if (event.matches) finish.current(); };
+    const changePreference = (event) => { if (event.matches) complete(); };
     preference.addEventListener('change', changePreference);
     const reduced = preference.matches;
     const canvas = scene.current;
     const ctx = reduced ? null : canvas.getContext('2d');
+    const sceneTime = ctx ? sceneDuration : 0;
     let frame;
-    const timer = window.setTimeout(() => finish.current(), reduced ? 250 : 7000);
+    let finishTimer;
+    const revealTimer = reduced ? null : window.setTimeout(() => {
+      if (finished.current) return;
+      cancelAnimationFrame(frame);
+      if (ctx) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#0a0911';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      onReveal();
+      finishTimer = window.setTimeout(complete, revealDuration);
+    }, sceneTime);
+    if (reduced) finishTimer = window.setTimeout(complete, 0);
 
     if (ctx) {
       const start = performance.now();
@@ -136,9 +157,11 @@ export function Intro({ onFinish }) {
         const time = (now - start) / 1000;
         const width = canvas.clientWidth;
         const height = canvas.clientHeight;
-        if (canvas.width !== Math.round(width * pixelRatio) || canvas.height !== Math.round(height * pixelRatio)) {
-          canvas.width = width * pixelRatio;
-          canvas.height = height * pixelRatio;
+        const pixelWidth = Math.round(width * pixelRatio);
+        const pixelHeight = Math.round(height * pixelRatio);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
         }
         ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
         const x = width * 0.52;
@@ -157,14 +180,14 @@ export function Intro({ onFinish }) {
     }
     return () => {
       preference.removeEventListener('change', changePreference);
-      window.clearTimeout(timer);
+      window.clearTimeout(revealTimer);
+      window.clearTimeout(finishTimer);
       cancelAnimationFrame(frame);
     };
   }, []);
 
-  return <main className="intro" data-no-web>
+  return <div className={`intro${revealed ? ' is-revealing' : ''}`} data-no-web>
     <canvas ref={scene} aria-hidden="true" />
-    <h1 className="intro-title">SPIDER-MAN</h1>
-    <button ref={skip} className="intro-skip" type="button" onClick={onFinish}>Atla</button>
-  </main>;
+    {!revealed && <button ref={skip} className="intro-skip" type="button" onClick={complete}>Atla</button>}
+  </div>;
 }

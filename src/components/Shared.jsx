@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { WikiLink } from '../app/navigation.jsx';
 import { filmsById } from '../data/films.js';
 
-export function Heading({ children, subtitle, meta, className = '' }) {
+export function Heading({ children, subtitle, meta, className = '', headingRef }) {
   const title = typeof children === 'string' ? children : undefined;
   useEffect(() => {
     document.title = title ? `${title} | Spider-Man Wiki` : 'Spider-Man Wiki';
   }, [title]);
   return <header className={`page-heading ${className}`}>
     {meta && <p className="eyebrow">{meta}</p>}
-    <h1 tabIndex={-1} className="heading-title">{children}{title && <span className="glitch-copy" aria-hidden="true">{title}</span>}</h1>
+    <h1 ref={headingRef} tabIndex={-1} className="heading-title">{children}{title && <span className="glitch-copy" aria-hidden="true">{title}</span>}</h1>
     {subtitle && <p className="page-subtitle">{subtitle}</p>}
   </header>;
 }

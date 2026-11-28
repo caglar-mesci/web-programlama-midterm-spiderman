@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { WikiLink, useWikiMotion } from '../app/navigation.jsx';
 import { sections } from '../components/Layout.jsx';
 import { ApiProblem, Card, Heading, Loading, Media, Partial, YouTubeEmbed } from '../components/Shared.jsx';
@@ -5,12 +6,29 @@ import { characters, heroes, profileVideos } from '../data/characters.js';
 import { useApi } from '../services/useApi.js';
 import { FilmCard } from './Films.jsx';
 
-export function SelectHero({ hero }) {
+export function SelectHero({ hero, opening }) {
   const { move } = useWikiMotion();
+  const titleRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!opening) return undefined;
+    const title = titleRef.current;
+    function positionTitle() {
+      const targetCenter = title.parentElement.getBoundingClientRect().top + window.scrollY + title.offsetHeight / 2;
+      title.style.setProperty('--opening-title-offset', `${Math.max(0, window.innerHeight / 2 - targetCenter)}px`);
+    }
+    positionTitle();
+    window.addEventListener('resize', positionTitle);
+    return () => {
+      window.removeEventListener('resize', positionTitle);
+      title.style.removeProperty('--opening-title-offset');
+    };
+  }, [opening]);
+
   return <section className="selection frame">
-    <Heading subtitle="Hangi Spider-Man’in dünyasını keşfetmek istersin?">SPIDER-MAN</Heading>
+    <Heading headingRef={titleRef} subtitle="Hangi Spider-Man’in dünyasını keşfetmek istersin?">SPIDER-MAN</Heading>
     <div className="selection-grid">
-      {heroes.map((item) => <button key={item.id} type="button" className="hero-card" style={{ '--hero-accent': item.color, '--hero-shadow': item.shadow }}
+      {heroes.map((item, index) => <button key={item.id} type="button" className="hero-card" style={{ '--hero-accent': item.color, '--hero-shadow': item.shadow, '--card-order': index }}
         aria-pressed={hero?.id === item.id} data-hero={item.id} onClick={(event) => move('/', event, item)}>
         <Media src={item.image} kind="hero" eager color={item.color} />
         <span className="hero-card-copy"><strong>{item.displayName}</strong><span>{item.universe}</span></span>
